@@ -1,0 +1,39 @@
+name: Build EMAIL TEMP APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip EMAIL-TEMP-GITHUB-PROJECT.zip -d project
+          cp -r project/.github .
+          cp -r project/app .
+          cp project/*.gradle .
+          cp project/gradle.properties .
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EMAIL-TEMP-APK
+          path: app/build/outputs/apk/debug/*.apk
