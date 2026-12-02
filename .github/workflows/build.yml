@@ -25,22 +25,16 @@ jobs:
 
           if [ ! -f "$ZIP_FILE" ]; then
             echo "ERROR: $ZIP_FILE tidak ditemukan di root repository."
-            echo "Pastikan nama file ZIP persis sama."
             ls -la
             exit 1
           fi
 
           mkdir -p project
           unzip -q "$ZIP_FILE" -d project
-
           cp -a project/app .
           cp project/settings.gradle .
           cp project/build.gradle .
           cp project/gradle.properties .
-
-          echo "Project extracted successfully."
-          ls -la
-          ls -la app
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -48,10 +42,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Do not install the obsolete SDK package named "tools".
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
-      - name: Install Android SDK packages
+      - name: Install required Android SDK packages
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
